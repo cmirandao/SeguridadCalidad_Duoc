@@ -1,4 +1,3 @@
-
 package cl.duoc.app1.service;
 
 import cl.duoc.app1.model.AppUser;
@@ -12,12 +11,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,5 +52,55 @@ class CustomUserDetailsServiceTest {
         assertTrue(resultado.getAuthorities().stream()
                 .anyMatch(authority ->
                         authority.getAuthority().equals("ROLE_USER")));
+    }
+
+    @Test
+    void testUsuarioNoEncontradoLanzaUsernameNotFoundException() {
+        when(userRepository.findByEmailIgnoreCase("inexistente@gamer.cl"))
+                .thenReturn(Optional.empty());
+
+        UsernameNotFoundException excepcion = assertThrows(
+                UsernameNotFoundException.class,
+                () -> userDetailsService.loadUserByUsername("  inexistente@gamer.cl  ")
+        );
+
+        assertEquals("Usuario no encontrado: inexistente@gamer.cl", excepcion.getMessage());
+        verify(userRepository).findByEmailIgnoreCase("inexistente@gamer.cl");
+    }
+
+    @Test
+    void testCargarUsuarioConMultiplesRoles() {
+        AppUser usuario = new AppUser();
+        usuario.setEmail("admin@gamer.cl");
+        usuario.setPassword("AdminPass123!");
+        usuario.setRoles(List.of("ROLE_USER", "ROLE_ADMIN"));
+
+        when(userRepository.findByEmailIgnoreCase("admin@gamer.cl"))
+                .thenReturn(Optional.of(usuario));
+
+        UserDetails resultado = userDetailsService.loadUserByUsername("admin@gamer.cl");
+
+        assertEquals("admin@gamer.cl", resultado.getUsername());
+        assertEquals(2, resultado.getAuthorities().size());
+        assertTrue(resultado.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_USER")));
+        assertTrue(resultado.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")));
+    }
+
+    @Test
+    void testCargarUsuarioSinRolesAsignados() {
+        AppUser usuario = new AppUser();
+        usuario.setEmail("sinroles@gamer.cl");
+        usuario.setPassword("Pass123!");
+        usuario.setRoles(List.of());
+
+        when(userRepository.findByEmailIgnoreCase("sinroles@gamer.cl"))
+                .thenReturn(Optional.of(usuario));
+
+        UserDetails resultado = userDetailsService.loadUserByUsername("sinroles@gamer.cl");
+
+        assertEquals("sinroles@gamer.cl", resultado.getUsername());
+        assertTrue(resultado.getAuthorities().isEmpty());
     }
 }
