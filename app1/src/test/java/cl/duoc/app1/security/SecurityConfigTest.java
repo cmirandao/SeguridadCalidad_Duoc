@@ -88,12 +88,12 @@ class SecurityConfigTest {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/inicio");
         request.setServletPath("/inicio");
         MockHttpServletResponse response = new MockHttpServletResponse();
-        headerFilter.doFilter(request, response, (req, res) -> {});
+        headerFilter.doFilter(request, response, (req, res) -> {
+        });
 
         assertEquals(
-                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;",
-                response.getHeader("Content-Security-Policy")
-        );
+                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;",
+                response.getHeader("Content-Security-Policy"));
     }
 
     @Test
@@ -115,7 +115,8 @@ class SecurityConfigTest {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/logout");
         request.setServletPath("/logout");
         MockHttpServletResponse response = new MockHttpServletResponse();
-        logoutFilter.doFilter(request, response, (req, res) -> {});
+        logoutFilter.doFilter(request, response, (req, res) -> {
+        });
 
         assertEquals("/login?logout", response.getRedirectedUrl());
         assertNotNull(response.getCookie("jwt"));
@@ -130,8 +131,7 @@ class SecurityConfigTest {
             }
         };
 
-        AuthenticationManagerBuilder authManagerBuilder =
-                new AuthenticationManagerBuilder(postProcessor);
+        AuthenticationManagerBuilder authManagerBuilder = new AuthenticationManagerBuilder(postProcessor);
 
         StaticApplicationContext applicationContext = new StaticApplicationContext();
         applicationContext.refresh();
@@ -139,7 +139,6 @@ class SecurityConfigTest {
         return new HttpSecurity(
                 postProcessor,
                 authManagerBuilder,
-                Map.of(ApplicationContext.class, applicationContext)
-        );
+                Map.of(ApplicationContext.class, applicationContext));
     }
 }

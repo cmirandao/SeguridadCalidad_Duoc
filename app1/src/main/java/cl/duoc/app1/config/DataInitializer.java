@@ -26,109 +26,107 @@ public class DataInitializer {
         return args -> {
 
             crearOActualizarUsuario(
-                userRepository,
-                passwordEncoder,
-                "Usuario Demo",
-                "demo@gamer.cl",
-                "demogamer",
-                "Gamer123!"
-            );
+                    userRepository,
+                    passwordEncoder,
+                    "Admin Portal",
+                    "admin@gamer.cl",
+                    "admingamer",
+                    "Gamer123!",
+                    List.of("ROLE_ADMIN", "ROLE_USER"));
 
             crearOActualizarUsuario(
-                userRepository,
-                passwordEncoder,
-                "Ana Gamer",
-                "ana@gamer.cl",
-                "anagamer",
-                "Gamer123!"
-            );
+                    userRepository,
+                    passwordEncoder,
+                    "Usuario Demo",
+                    "demo@gamer.cl",
+                    "demogamer",
+                    "Gamer123!",
+                    List.of("ROLE_USER"));
 
             crearOActualizarUsuario(
-                userRepository,
-                passwordEncoder,
-                "Marco Gamer",
-                "marco@gamer.cl",
-                "marcogamer",
-                "Gamer123!"
-            );
+                    userRepository,
+                    passwordEncoder,
+                    "Ana Gamer",
+                    "ana@gamer.cl",
+                    "anagamer",
+                    "Gamer123!",
+                    List.of("ROLE_USER"));
+
+            crearOActualizarUsuario(
+                    userRepository,
+                    passwordEncoder,
+                    "Marco Gamer",
+                    "marco@gamer.cl",
+                    "marcogamer",
+                    "Gamer123!",
+                    List.of("ROLE_USER"));
 
             if (eventRepository.count() == 0) {
 
                 GamerEvent evento1 = new GamerEvent();
                 evento1.setTitulo("Santiago Gaming Fest");
                 evento1.setDescripcion(
-                    "Encuentro gamer con torneos, concursos, "
-                    + "juegos competitivos y actividades para la comunidad."
-                );
+                        "Encuentro gamer con torneos, concursos, "
+                                + "juegos competitivos y actividades para la comunidad.");
                 evento1.setCategoria("Gaming");
                 evento1.setFecha(LocalDate.now().plusDays(15));
                 evento1.setHora(LocalTime.of(10, 0));
                 evento1.setUbicacion("Santiago");
                 evento1.setDireccion(
-                    "Centro de eventos, Santiago, Chile"
-                );
+                        "Centro de eventos, Santiago, Chile");
                 evento1.setOrganizadores("Comunidad Gamer Chile");
                 evento1.setEstacionamiento(true);
                 evento1.setLocomocion(true);
                 evento1.setComidas(true);
                 evento1.setAlojamiento(false);
                 evento1.setExpositores(
-                    "Creadores de contenido, equipos de esports "
-                    + "y tiendas especializadas."
-                );
+                        "Creadores de contenido, equipos de esports "
+                                + "y tiendas especializadas.");
                 evento1.setDestacado(true);
 
                 GamerEvent evento2 = new GamerEvent();
                 evento2.setTitulo("Torneo de Esports");
                 evento2.setDescripcion(
-                    "Competencia de videojuegos con inscripción "
-                    + "para equipos y jugadores individuales."
-                );
+                        "Competencia de videojuegos con inscripción "
+                                + "para equipos y jugadores individuales.");
                 evento2.setCategoria("Esports");
                 evento2.setFecha(LocalDate.now().plusDays(25));
                 evento2.setHora(LocalTime.of(12, 0));
                 evento2.setUbicacion("Valparaíso");
                 evento2.setDireccion(
-                    "Recinto de competencias, Valparaíso, Chile"
-                );
+                        "Recinto de competencias, Valparaíso, Chile");
                 evento2.setOrganizadores("Esports Chile");
                 evento2.setEstacionamiento(true);
                 evento2.setLocomocion(true);
                 evento2.setComidas(true);
                 evento2.setAlojamiento(true);
                 evento2.setExpositores(
-                    "Jugadores profesionales y comentaristas."
-                );
+                        "Jugadores profesionales y comentaristas.");
                 evento2.setDestacado(true);
 
                 GamerEvent evento3 = new GamerEvent();
                 evento3.setTitulo("Feria de Juegos Indie");
                 evento3.setDescripcion(
-                    "Exhibición de videojuegos independientes, "
-                    + "demostraciones y charlas con desarrolladores."
-                );
+                        "Exhibición de videojuegos independientes, "
+                                + "demostraciones y charlas con desarrolladores.");
                 evento3.setCategoria("Indie");
                 evento3.setFecha(LocalDate.now().plusDays(40));
                 evento3.setHora(LocalTime.of(11, 0));
                 evento3.setUbicacion("Concepción");
                 evento3.setDireccion(
-                    "Centro cultural, Concepción, Chile"
-                );
+                        "Centro cultural, Concepción, Chile");
                 evento3.setOrganizadores("Desarrollo Indie Chile");
                 evento3.setEstacionamiento(false);
                 evento3.setLocomocion(true);
                 evento3.setComidas(true);
                 evento3.setAlojamiento(false);
                 evento3.setExpositores(
-                    "Estudios independientes y desarrolladores locales."
-                );
+                        "Estudios independientes y desarrolladores locales.");
                 evento3.setDestacado(false);
 
                 eventRepository.saveAll(
-                    new java.util.ArrayList<>(
-                        java.util.List.of(evento1, evento2, evento3)
-                    )
-                );
+                        new java.util.ArrayList<>(
+                                java.util.List.of(evento1, evento2, evento3)));
             }
         };
     }
@@ -139,16 +137,17 @@ public class DataInitializer {
             String nombre,
             String email,
             String username,
-            String password) {
+            String password,
+            List<String> roles) {
 
         AppUser usuario = repository.findByEmailIgnoreCase(email)
-            .orElseGet(AppUser::new);
+                .orElseGet(AppUser::new);
 
         usuario.setNombre(nombre);
         usuario.setEmail(email);
         usuario.setUsername(username);
         usuario.setPassword(encoder.encode(password));
-        usuario.setRoles(List.of("ROLE_USER"));
+        usuario.setRoles(new java.util.ArrayList<>(roles));
         usuario.setNotificaciones(true);
 
         repository.save(usuario);
