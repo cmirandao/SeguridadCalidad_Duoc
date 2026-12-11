@@ -27,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
+@SuppressWarnings("null")
 class DataInitializerTest {
 
     @Mock
@@ -54,18 +55,24 @@ class DataInitializerTest {
         runner.run();
 
         ArgumentCaptor<AppUser> captor = ArgumentCaptor.forClass(AppUser.class);
-        verify(userRepository, org.mockito.Mockito.times(3))
+        verify(userRepository, org.mockito.Mockito.times(4))
                 .save(captor.capture());
 
-        assertEquals(3, captor.getAllValues().size());
+        assertEquals(4, captor.getAllValues().size());
         assertEquals(
-                "demo@gamer.cl", captor.getAllValues().get(0).getEmail()
+                "admin@gamer.cl", captor.getAllValues().get(0).getEmail()
         );
         assertEquals(
-                "ana@gamer.cl", captor.getAllValues().get(1).getEmail()
+                List.of("ROLE_ADMIN", "ROLE_USER"), captor.getAllValues().get(0).getRoles()
         );
         assertEquals(
-                "marco@gamer.cl", captor.getAllValues().get(2).getEmail()
+                "demo@gamer.cl", captor.getAllValues().get(1).getEmail()
+        );
+        assertEquals(
+                "ana@gamer.cl", captor.getAllValues().get(2).getEmail()
+        );
+        assertEquals(
+                "marco@gamer.cl", captor.getAllValues().get(3).getEmail()
         );
         assertTrue(captor.getAllValues().get(0).isNotificaciones());
     }
@@ -149,6 +156,8 @@ class DataInitializerTest {
         usuarioExistente.setRoles(List.of("ROLE_OLD"));
         usuarioExistente.setNotificaciones(false);
 
+        when(userRepository.findByEmailIgnoreCase("admin@gamer.cl"))
+                .thenReturn(Optional.empty());
         when(userRepository.findByEmailIgnoreCase("demo@gamer.cl"))
                 .thenReturn(Optional.of(usuarioExistente));
         when(userRepository.findByEmailIgnoreCase("ana@gamer.cl"))

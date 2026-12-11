@@ -4,6 +4,22 @@ Todas las modificaciones notables de este proyecto serán documentadas en este a
 
 ---
 
+## [1.4.0] - 2026-12-09
+
+### Seguridad
+- **API pública de login (`SecurityConfig.java`):** Se habilitó explícitamente el acceso público (`permitAll()`) a `/api/login` para permitir la autenticación y emisión de tokens JWT sin bloqueo previo.
+- **Control de acceso por rol (`SecurityConfig.java`):** Se restringieron las rutas `/admin/**` y `/api/admin/**` exclusivamente a usuarios con el rol `ROLE_ADMIN`.
+
+### Agregado
+- **Usuario administrador (`DataInitializer.java`):** Se parametrizó la asignación de roles en la carga inicial y se incorporó el usuario `admin@gamer.cl` con roles `ROLE_ADMIN` y `ROLE_USER` (manteniendo los usuarios estándar de demostración).
+- **Cobertura de código (`pom.xml`):** Se configuró `jacoco-maven-plugin` (`0.8.12`) vinculado a la fase `test` para generar reportes automáticos de cobertura.
+
+### Calidad y Pruebas
+- Se integró y amplió la suite de pruebas unitarias (JUnit 5, Mockito y `@DataJpaTest`) hasta alcanzar **86 pruebas exitosas** (`BUILD SUCCESS`) sobre las 14 clases del proyecto, actualizando `DataInitializerTest.java` y `SecurityConfigTest.java` para validar el usuario administrador y las nuevas reglas de acceso.
+- Se elevó la cobertura global en JaCoCo de **54% a 99% en instrucciones** (y **92% en ramas**), logrando **100%** en las capas de controladores (frontend Thymeleaf), seguridad, configuración, servicios y modelos.
+
+---
+
 ## [1.3.1] - 2026-11-22
 
 ### Seguridad

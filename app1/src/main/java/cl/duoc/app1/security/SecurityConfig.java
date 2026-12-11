@@ -33,7 +33,7 @@ public class SecurityConfig {
         http
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp
-                    .policyDirectives("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;")
+                    .policyDirectives("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;")
                 )
             )
             .csrf(csrf -> csrf
@@ -49,11 +49,13 @@ public class SecurityConfig {
                         "/eventos",
                         "/login", 
                         "/registro",
+                        "/api/login",
                         "/css/**", 
                         "/js/**", 
                         "/img/**",
                         "/error"
                 ).permitAll()
+                .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .logout(logout -> logout
