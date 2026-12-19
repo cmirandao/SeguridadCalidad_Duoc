@@ -280,7 +280,7 @@ class WebControllerTest {
         @Test
         void testGreetingConUsuarioAutenticadoPorEmail() {
                 TokenStore tokenStore = new TokenStore();
-                tokenStore.setToken("jwt-token-activo");
+                tokenStore.setToken("ana@gamer.cl", "jwt-token-activo");
                 WebController controller = new WebController(
                                 gamerEventRepository,
                                 appUserRepository,
@@ -313,7 +313,7 @@ class WebControllerTest {
         @Test
         void testGreetingSinAutenticarUsaNombrePorDefecto() {
                 TokenStore tokenStore = new TokenStore();
-                tokenStore.setToken("jwt-token-activo");
+                tokenStore.setToken("ana@gamer.cl", "jwt-token-activo");
                 WebController controller = new WebController(
                                 gamerEventRepository,
                                 appUserRepository,

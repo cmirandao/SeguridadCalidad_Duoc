@@ -26,12 +26,19 @@ import java.io.IOException;
 @Component
 public class JwtRequestFilter extends OncePerRequestFilter {
 
+    public static final String JWT_COOKIE_NAME = "auth_token";
+
     private final CustomUserDetailsService userDetailsService;
     private final JwtTokenUtil jwtTokenUtil;
+    private final TokenStore tokenStore;
 
-    JwtRequestFilter(@Lazy CustomUserDetailsService userDetailsService, JwtTokenUtil jwtTokenUtil) {
+    JwtRequestFilter(
+            @Lazy CustomUserDetailsService userDetailsService,
+            JwtTokenUtil jwtTokenUtil,
+            TokenStore tokenStore) {
         this.userDetailsService = userDetailsService;
         this.jwtTokenUtil = jwtTokenUtil;
+        this.tokenStore = tokenStore;
     }
 
     @Override
@@ -48,7 +55,7 @@ public class JwtRequestFilter extends OncePerRequestFilter {
 
         else if (request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
-                if ("jwt".equals(cookie.getName())) {
+                if (JWT_COOKIE_NAME.equals(cookie.getName())) {
                     jwt = cookie.getValue();
                     break;
                 }
@@ -63,7 +70,9 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             }
         }
 
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (username != null
+                && tokenStore.isValid(username, jwt)
+                && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
             if (jwtTokenUtil.validateToken(jwt, userDetails)) {

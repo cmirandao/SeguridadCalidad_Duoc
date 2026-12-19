@@ -3,6 +3,7 @@ package cl.duoc.app1.controller;
 import cl.duoc.app1.model.AppUser;
 import cl.duoc.app1.repository.AppUserRepository;
 import cl.duoc.app1.security.JwtTokenUtil;
+import cl.duoc.app1.security.JwtRequestFilter;
 import cl.duoc.app1.security.TokenStore;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -61,11 +62,11 @@ public class AuthController {
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
             
             String jwt = jwtTokenUtil.generateToken(userDetails);
-            tokenStore.setToken(jwt);
+            tokenStore.setToken(userDetails.getUsername(), jwt);
             
-            Cookie jwtCookie = new Cookie("jwt", jwt);
+            Cookie jwtCookie = new Cookie(JwtRequestFilter.JWT_COOKIE_NAME, jwt);
             jwtCookie.setHttpOnly(true);
-            jwtCookie.setSecure(true);
+            jwtCookie.setSecure(false);
             jwtCookie.setPath("/");
             jwtCookie.setMaxAge(24 * 60 * 60);
 
@@ -87,7 +88,7 @@ public class AuthController {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
             String jwt = jwtTokenUtil.generateToken(userDetails);
-            tokenStore.setToken(jwt);
+            tokenStore.setToken(userDetails.getUsername(), jwt);
             return ResponseEntity.ok(jwt);
         } catch (Exception e) {
             return ResponseEntity.status(401).body("Credenciales inválidas");

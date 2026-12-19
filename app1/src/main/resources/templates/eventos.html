@@ -10,17 +10,19 @@
     <script th:src="@{/js/sweetalert2.all.min.js}"></script>
     <script th:inline="javascript">
         /*<![CDATA[*/
-        var mensaje = /*[[${alertaPopup}]]*/ null;
-        if (mensaje != null) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Acceso Restringido',
-                text: mensaje,
-                confirmButtonColor: '#6f42c1',
-                background: '#1e1e2f',
-                color: '#ffffff'
-            });
-        }
+        document.addEventListener('DOMContentLoaded', function () {
+            var mensaje = /*[[${alertaPopup}]]*/ null;
+            if (mensaje != null) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Acceso Restringido',
+                    text: mensaje,
+                    confirmButtonColor: '#6f42c1',
+                    background: '#1e1e2f',
+                    color: '#ffffff'
+                });
+            }
+        });
         /*]]>*/
     </script>
 <body>

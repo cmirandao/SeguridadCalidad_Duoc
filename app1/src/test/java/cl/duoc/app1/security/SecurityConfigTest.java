@@ -1,6 +1,7 @@
 package cl.duoc.app1.security;
 
 import jakarta.servlet.Filter;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.StaticApplicationContext;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -35,9 +37,9 @@ class SecurityConfigTest {
 
     @Test
     void testCodificadorDeContrasenasBCrypt() {
-        JwtRequestFilter filtro = new JwtRequestFilter(null, null);
+        JwtRequestFilter filtro = new JwtRequestFilter(null, null, null);
 
-        SecurityConfig config = new SecurityConfig(filtro);
+        SecurityConfig config = new SecurityConfig(filtro, new TokenStore(), null);
 
         PasswordEncoder encoder = config.passwordEncoder();
 
@@ -50,8 +52,8 @@ class SecurityConfigTest {
 
     @Test
     void testAuthenticationManagerBean() throws Exception {
-        JwtRequestFilter filtro = new JwtRequestFilter(null, null);
-        SecurityConfig config = new SecurityConfig(filtro);
+        JwtRequestFilter filtro = new JwtRequestFilter(null, null, null);
+        SecurityConfig config = new SecurityConfig(filtro, new TokenStore(), null);
 
         AuthenticationConfiguration authConfig = mock(AuthenticationConfiguration.class);
         AuthenticationManager expectedManager = mock(AuthenticationManager.class);
@@ -65,8 +67,8 @@ class SecurityConfigTest {
 
     @Test
     void testSecurityFilterChainConfiguraFiltrosYSeguridad() throws Exception {
-        JwtRequestFilter filtroJwt = new JwtRequestFilter(null, null);
-        SecurityConfig config = new SecurityConfig(filtroJwt);
+        JwtRequestFilter filtroJwt = new JwtRequestFilter(null, null, null);
+        SecurityConfig config = new SecurityConfig(filtroJwt, new TokenStore(), null);
 
         HttpSecurity http = crearHttpSecurity();
         SecurityFilterChain chain = config.securityFilterChain(http);
@@ -92,14 +94,17 @@ class SecurityConfigTest {
         });
 
         assertEquals(
-                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;",
+                "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;",
                 response.getHeader("Content-Security-Policy"));
     }
 
     @Test
     void testLogoutConfiguradoEliminaCookieJwt() throws Exception {
-        JwtRequestFilter filtroJwt = new JwtRequestFilter(null, null);
-        SecurityConfig config = new SecurityConfig(filtroJwt);
+        JwtRequestFilter filtroJwt = new JwtRequestFilter(null, null, null);
+        TokenStore tokenStore = new TokenStore();
+        JwtTokenUtil jwtTokenUtil = mock(JwtTokenUtil.class);
+        SecurityConfig config = new SecurityConfig(
+                filtroJwt, tokenStore, jwtTokenUtil);
 
         HttpSecurity http = crearHttpSecurity();
         SecurityFilterChain chain = config.securityFilterChain(http);
@@ -114,13 +119,17 @@ class SecurityConfigTest {
 
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/logout");
         request.setServletPath("/logout");
+        request.setCookies(new Cookie("auth_token", "token"));
         MockHttpServletResponse response = new MockHttpServletResponse();
+        tokenStore.setToken("admin@gamer.cl", "token");
+        when(jwtTokenUtil.extractUsername("token")).thenReturn("admin@gamer.cl");
         logoutFilter.doFilter(request, response, (req, res) -> {
         });
 
         assertEquals("/login?logout", response.getRedirectedUrl());
-        assertNotNull(response.getCookie("jwt"));
-        assertEquals(0, response.getCookie("jwt").getMaxAge());
+        assertNotNull(response.getCookie("auth_token"));
+        assertEquals(0, response.getCookie("auth_token").getMaxAge());
+        assertNull(tokenStore.getToken("admin@gamer.cl"));
     }
 
     private HttpSecurity crearHttpSecurity() {

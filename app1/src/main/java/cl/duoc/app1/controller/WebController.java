@@ -152,7 +152,8 @@ public class WebController {
 
         String url = "http://localhost:8081/api/greetings?name={name}"; 
         final var restTemplate = new RestTemplate();
-        String token = tokenStore.getToken();
+        String token = (authentication != null) ? tokenStore.getToken(authentication.getName()) : null;
+
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", "Bearer " + token);

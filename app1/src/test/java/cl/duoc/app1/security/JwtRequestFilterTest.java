@@ -41,11 +41,15 @@ class JwtRequestFilterTest {
     @Mock
     private FilterChain filterChain;
 
+    @Mock
+    private TokenStore tokenStore;
+
     @Test
     void testAutenticarSolicitudConTokenValido() throws Exception {
         JwtRequestFilter filter = new JwtRequestFilter(
                 userDetailsService,
-                jwtTokenUtil
+                jwtTokenUtil,
+                tokenStore
         );
 
         String token = "jwt-de-prueba";
@@ -71,6 +75,8 @@ class JwtRequestFilterTest {
 
         when(jwtTokenUtil.validateToken(token, usuario))
                 .thenReturn(true);
+        when(tokenStore.isValid("usuario@gamer.cl", token))
+                .thenReturn(true);
 
         SecurityContextHolder.clearContext();
 
@@ -92,7 +98,8 @@ class JwtRequestFilterTest {
 
     @Test
     void testAutenticarSolicitudConCookieJwt() throws Exception {
-        JwtRequestFilter filter = new JwtRequestFilter(userDetailsService, jwtTokenUtil);
+        JwtRequestFilter filter = new JwtRequestFilter(
+                userDetailsService, jwtTokenUtil, tokenStore);
         String token = "jwt-desde-cookie";
 
         UserDetails usuario = User.builder()
@@ -104,13 +111,14 @@ class JwtRequestFilterTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setCookies(
                 new Cookie("otra-cookie", "valor"),
-                new Cookie("jwt", token)
+                new Cookie("auth_token", token)
         );
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         when(jwtTokenUtil.extractUsername(token)).thenReturn("ana@gamer.cl");
         when(userDetailsService.loadUserByUsername("ana@gamer.cl")).thenReturn(usuario);
         when(jwtTokenUtil.validateToken(token, usuario)).thenReturn(true);
+        when(tokenStore.isValid("ana@gamer.cl", token)).thenReturn(true);
 
         SecurityContextHolder.clearContext();
         try {
@@ -126,7 +134,8 @@ class JwtRequestFilterTest {
 
     @Test
     void testSolicitudSinHeaderNiCookiesContinuaSinAutenticar() throws Exception {
-        JwtRequestFilter filter = new JwtRequestFilter(userDetailsService, jwtTokenUtil);
+        JwtRequestFilter filter = new JwtRequestFilter(
+                userDetailsService, jwtTokenUtil, tokenStore);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -145,7 +154,8 @@ class JwtRequestFilterTest {
 
     @Test
     void testHeaderSinPrefijoBearerNoAutentica() throws Exception {
-        JwtRequestFilter filter = new JwtRequestFilter(userDetailsService, jwtTokenUtil);
+        JwtRequestFilter filter = new JwtRequestFilter(
+                userDetailsService, jwtTokenUtil, tokenStore);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Basic abc12345");
@@ -165,7 +175,8 @@ class JwtRequestFilterTest {
 
     @Test
     void testTokenExpiradoOMalformadoCapturaExcepcionYContinua() throws Exception {
-        JwtRequestFilter filter = new JwtRequestFilter(userDetailsService, jwtTokenUtil);
+        JwtRequestFilter filter = new JwtRequestFilter(
+                userDetailsService, jwtTokenUtil, tokenStore);
         String tokenInvalido = "token-expirado";
 
         MockHttpServletRequest request = new MockHttpServletRequest();
@@ -189,7 +200,8 @@ class JwtRequestFilterTest {
 
     @Test
     void testTokenNoValidoParaUsuarioNoEstableceAutenticacion() throws Exception {
-        JwtRequestFilter filter = new JwtRequestFilter(userDetailsService, jwtTokenUtil);
+        JwtRequestFilter filter = new JwtRequestFilter(
+                userDetailsService, jwtTokenUtil, tokenStore);
         String token = "jwt-invalido";
 
         UserDetails usuario = User.builder()
@@ -205,6 +217,7 @@ class JwtRequestFilterTest {
         when(jwtTokenUtil.extractUsername(token)).thenReturn("marco@gamer.cl");
         when(userDetailsService.loadUserByUsername("marco@gamer.cl")).thenReturn(usuario);
         when(jwtTokenUtil.validateToken(token, usuario)).thenReturn(false);
+        when(tokenStore.isValid("marco@gamer.cl", token)).thenReturn(true);
 
         SecurityContextHolder.clearContext();
         try {
@@ -218,8 +231,34 @@ class JwtRequestFilterTest {
     }
 
     @Test
+    void testTokenRevocadoNoEstableceAutenticacion() throws Exception {
+        JwtRequestFilter filter = new JwtRequestFilter(
+                userDetailsService, jwtTokenUtil, tokenStore);
+        String token = "jwt-revocado";
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer " + token);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(jwtTokenUtil.extractUsername(token)).thenReturn("usuario@gamer.cl");
+        when(tokenStore.isValid("usuario@gamer.cl", token)).thenReturn(false);
+
+        SecurityContextHolder.clearContext();
+        try {
+            filter.doFilterInternal(request, response, filterChain);
+
+            assertNull(SecurityContextHolder.getContext().getAuthentication());
+            verify(userDetailsService, never()).loadUserByUsername(any());
+            verify(filterChain).doFilter(request, response);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
     void testNoSobrescribeAutenticacionExistenteEnContexto() throws Exception {
-        JwtRequestFilter filter = new JwtRequestFilter(userDetailsService, jwtTokenUtil);
+        JwtRequestFilter filter = new JwtRequestFilter(
+                userDetailsService, jwtTokenUtil, tokenStore);
         String token = "jwt-de-prueba";
 
         MockHttpServletRequest request = new MockHttpServletRequest();

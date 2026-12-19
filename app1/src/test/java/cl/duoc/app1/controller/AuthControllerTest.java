@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -89,7 +90,7 @@ class AuthControllerTest {
 
         assertEquals(200, respuesta.getStatusCode().value());
         assertEquals("jwt-de-prueba", respuesta.getBody());
-        assertEquals("jwt-de-prueba", tokenStore.getToken());
+        assertEquals("jwt-de-prueba", tokenStore.getToken("usuario@gamer.cl"));
     }
 
     @Test
@@ -137,16 +138,17 @@ class AuthControllerTest {
         String vista = controller.loginWeb("demogamer", "Gamer123!", response);
 
         assertEquals("redirect:/inicio", vista);
-        assertEquals("jwt-web-token", tokenStore.getToken());
+        assertEquals("jwt-web-token", tokenStore.getToken("demo@gamer.cl"));
+
 
         ArgumentCaptor<Cookie> cookieCaptor = ArgumentCaptor.forClass(Cookie.class);
         verify(response).addCookie(cookieCaptor.capture());
 
         Cookie cookie = cookieCaptor.getValue();
-        assertEquals("jwt", cookie.getName());
+        assertEquals("auth_token", cookie.getName());
         assertEquals("jwt-web-token", cookie.getValue());
         assertTrue(cookie.isHttpOnly());
-        assertTrue(cookie.getSecure());
+        assertFalse(cookie.getSecure());
         assertEquals("/", cookie.getPath());
         assertEquals(24 * 60 * 60, cookie.getMaxAge());
     }
@@ -171,7 +173,7 @@ class AuthControllerTest {
         String vista = controller.loginWeb("usuario", "clave-mala", response);
 
         assertEquals("redirect:/login?error", vista);
-        assertNull(tokenStore.getToken());
+        assertNull(tokenStore.getToken("usuario"));
         verify(response, never()).addCookie(any(Cookie.class));
     }
 
@@ -195,7 +197,7 @@ class AuthControllerTest {
 
         assertEquals(401, respuesta.getStatusCode().value());
         assertEquals("Credenciales inválidas", respuesta.getBody());
-        assertNull(tokenStore.getToken());
+        assertNull(tokenStore.getToken("usuario"));
     }
 
     @Test
