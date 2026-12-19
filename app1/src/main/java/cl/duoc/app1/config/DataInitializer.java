@@ -12,7 +12,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Configuration
 public class DataInitializer {
@@ -61,74 +63,102 @@ public class DataInitializer {
                     "Gamer123!",
                     List.of("ROLE_USER"));
 
-            if (eventRepository.count() == 0) {
+            Map<String, GamerEvent> eventosExistentes = new HashMap<>();
+            eventRepository.findAll().forEach(evento ->
+                    eventosExistentes.put(evento.getTitulo().toLowerCase(), evento));
 
-                GamerEvent evento1 = new GamerEvent();
-                evento1.setTitulo("Santiago Gaming Fest");
-                evento1.setDescripcion(
-                        "Encuentro gamer con torneos, concursos, "
-                                + "juegos competitivos y actividades para la comunidad.");
-                evento1.setCategoria("Gaming");
-                evento1.setFecha(LocalDate.now().plusDays(15));
-                evento1.setHora(LocalTime.of(10, 0));
-                evento1.setUbicacion("Santiago");
-                evento1.setDireccion(
-                        "Centro de eventos, Santiago, Chile");
-                evento1.setOrganizadores("Comunidad Gamer Chile");
-                evento1.setEstacionamiento(true);
-                evento1.setLocomocion(true);
-                evento1.setComidas(true);
-                evento1.setAlojamiento(false);
-                evento1.setExpositores(
-                        "Creadores de contenido, equipos de esports "
-                                + "y tiendas especializadas.");
-                evento1.setDestacado(true);
+            GamerEvent evento1 = crearOActualizarEvento(
+                    eventosExistentes.get("santiago gaming fest"),
+                    "Santiago Gaming Fest",
+                    "Encuentro gamer con torneos, concursos, "
+                            + "juegos competitivos y actividades para la comunidad.",
+                    "Gaming",
+                    15,
+                    LocalTime.of(10, 0),
+                    "Santiago",
+                    "Centro de eventos, Santiago, Chile",
+                    "Comunidad Gamer Chile",
+                    true,
+                    true,
+                    true,
+                    false,
+                    "Creadores de contenido, equipos de esports "
+                            + "y tiendas especializadas.",
+                    true);
 
-                GamerEvent evento2 = new GamerEvent();
-                evento2.setTitulo("Torneo de Esports");
-                evento2.setDescripcion(
-                        "Competencia de videojuegos con inscripción "
-                                + "para equipos y jugadores individuales.");
-                evento2.setCategoria("Esports");
-                evento2.setFecha(LocalDate.now().plusDays(25));
-                evento2.setHora(LocalTime.of(12, 0));
-                evento2.setUbicacion("Valparaíso");
-                evento2.setDireccion(
-                        "Recinto de competencias, Valparaíso, Chile");
-                evento2.setOrganizadores("Esports Chile");
-                evento2.setEstacionamiento(true);
-                evento2.setLocomocion(true);
-                evento2.setComidas(true);
-                evento2.setAlojamiento(true);
-                evento2.setExpositores(
-                        "Jugadores profesionales y comentaristas.");
-                evento2.setDestacado(true);
+            GamerEvent evento2 = crearOActualizarEvento(
+                    eventosExistentes.get("torneo de esports"),
+                    "Torneo de Esports",
+                    "Competencia de videojuegos con inscripción "
+                            + "para equipos y jugadores individuales.",
+                    "Esports",
+                    25,
+                    LocalTime.of(12, 0),
+                    "Valparaíso",
+                    "Recinto de competencias, Valparaíso, Chile",
+                    "Esports Chile",
+                    true,
+                    true,
+                    true,
+                    true,
+                    "Jugadores profesionales y comentaristas.",
+                    true);
 
-                GamerEvent evento3 = new GamerEvent();
-                evento3.setTitulo("Feria de Juegos Indie");
-                evento3.setDescripcion(
-                        "Exhibición de videojuegos independientes, "
-                                + "demostraciones y charlas con desarrolladores.");
-                evento3.setCategoria("Indie");
-                evento3.setFecha(LocalDate.now().plusDays(40));
-                evento3.setHora(LocalTime.of(11, 0));
-                evento3.setUbicacion("Concepción");
-                evento3.setDireccion(
-                        "Centro cultural, Concepción, Chile");
-                evento3.setOrganizadores("Desarrollo Indie Chile");
-                evento3.setEstacionamiento(false);
-                evento3.setLocomocion(true);
-                evento3.setComidas(true);
-                evento3.setAlojamiento(false);
-                evento3.setExpositores(
-                        "Estudios independientes y desarrolladores locales.");
-                evento3.setDestacado(false);
+            GamerEvent evento3 = crearOActualizarEvento(
+                    eventosExistentes.get("feria de juegos indie"),
+                    "Feria de Juegos Indie",
+                    "Exhibición de videojuegos independientes, "
+                            + "demostraciones y charlas con desarrolladores.",
+                    "Indie",
+                    40,
+                    LocalTime.of(11, 0),
+                    "Concepción",
+                    "Centro cultural, Concepción, Chile",
+                    "Desarrollo Indie Chile",
+                    false,
+                    true,
+                    true,
+                    false,
+                    "Estudios independientes y desarrolladores locales.",
+                    false);
 
-                eventRepository.saveAll(
-                        new java.util.ArrayList<>(
-                                java.util.List.of(evento1, evento2, evento3)));
-            }
+            eventRepository.saveAll(List.of(evento1, evento2, evento3));
         };
+    }
+
+    private GamerEvent crearOActualizarEvento(
+            GamerEvent evento,
+            String titulo,
+            String descripcion,
+            String categoria,
+            int diasDesdeHoy,
+            LocalTime hora,
+            String ubicacion,
+            String direccion,
+            String organizadores,
+            boolean estacionamiento,
+            boolean locomocion,
+            boolean comidas,
+            boolean alojamiento,
+            String expositores,
+            boolean destacado) {
+
+        GamerEvent eventoActualizado = evento != null ? evento : new GamerEvent();
+        eventoActualizado.setTitulo(titulo);
+        eventoActualizado.setDescripcion(descripcion);
+        eventoActualizado.setCategoria(categoria);
+        eventoActualizado.setFecha(LocalDate.now().plusDays(diasDesdeHoy));
+        eventoActualizado.setHora(hora);
+        eventoActualizado.setUbicacion(ubicacion);
+        eventoActualizado.setDireccion(direccion);
+        eventoActualizado.setOrganizadores(organizadores);
+        eventoActualizado.setEstacionamiento(estacionamiento);
+        eventoActualizado.setLocomocion(locomocion);
+        eventoActualizado.setComidas(comidas);
+        eventoActualizado.setAlojamiento(alojamiento);
+        eventoActualizado.setExpositores(expositores);
+        eventoActualizado.setDestacado(destacado);
+        return eventoActualizado;
     }
 
     private void crearOActualizarUsuario(

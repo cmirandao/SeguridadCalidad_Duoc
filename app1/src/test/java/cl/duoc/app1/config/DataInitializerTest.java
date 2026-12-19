@@ -46,8 +46,7 @@ class DataInitializerTest {
                 .thenReturn(Optional.empty());
         when(passwordEncoder.encode("Gamer123!"))
                 .thenReturn("password-encriptada");
-        // Evita crear eventos en esta prueba.
-        when(eventRepository.count()).thenReturn(1L);
+        when(eventRepository.findAll()).thenReturn(List.of());
 
         CommandLineRunner runner = initializer.inicializarDatos(
                 userRepository, eventRepository, passwordEncoder
@@ -84,7 +83,7 @@ class DataInitializerTest {
                 .thenReturn(Optional.empty());
         when(passwordEncoder.encode("Gamer123!"))
                 .thenReturn("password-encriptada");
-        when(eventRepository.count()).thenReturn(0L);
+        when(eventRepository.findAll()).thenReturn(List.of());
 
         CommandLineRunner runner = initializer.inicializarDatos(
                 userRepository, eventRepository, passwordEncoder
@@ -128,20 +127,31 @@ class DataInitializerTest {
     }
 
     @Test
-    void testNoCreaEventosCuandoYaExisten() throws Exception {
+    void testActualizaEventosCuandoYaExisten() throws Exception {
         DataInitializer initializer = new DataInitializer();
         when(userRepository.findByEmailIgnoreCase(any(String.class)))
                 .thenReturn(Optional.empty());
         when(passwordEncoder.encode("Gamer123!"))
                 .thenReturn("password-encriptada");
-        when(eventRepository.count()).thenReturn(3L);
+
+        GamerEvent eventoExistente = new GamerEvent();
+        eventoExistente.setTitulo("Santiago Gaming Fest");
+        eventoExistente.setFecha(LocalDate.now().minusDays(1));
+        when(eventRepository.findAll()).thenReturn(List.of(eventoExistente));
 
         CommandLineRunner runner = initializer.inicializarDatos(
                 userRepository, eventRepository, passwordEncoder
         );
         runner.run();
 
-        verify(eventRepository, never()).saveAll(anyList());
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<GamerEvent>> captor = ArgumentCaptor.forClass(List.class);
+        verify(eventRepository).saveAll(captor.capture());
+
+        List<GamerEvent> eventosGuardados = captor.getValue();
+        assertEquals(3, eventosGuardados.size());
+        assertEquals(eventoExistente, eventosGuardados.get(0));
+        assertEquals(LocalDate.now().plusDays(15), eventoExistente.getFecha());
     }
 
     @Test
@@ -166,7 +176,7 @@ class DataInitializerTest {
                 .thenReturn(Optional.empty());
         when(passwordEncoder.encode("Gamer123!"))
                 .thenReturn("nueva-password-encriptada");
-        when(eventRepository.count()).thenReturn(1L);
+        when(eventRepository.findAll()).thenReturn(List.of());
 
         CommandLineRunner runner = initializer.inicializarDatos(
                 userRepository, eventRepository, passwordEncoder
